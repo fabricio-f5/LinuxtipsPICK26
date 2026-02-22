@@ -1,0 +1,32 @@
+name: giropops-senhas-app
+
+services:
+  web:
+    image: giropops-senhas:4.0
+    ports:
+      - "5000:5000"
+    depends_on:
+      redis:
+        condition: service_started
+    networks:
+      - app_net
+    container_name: giropops-senhas
+    environment:
+      - REDIS_HOST=redis
+
+  redis:
+    image: redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 4s
+      retries: 3
+    networks:
+      - app_net
+    container_name: redis
+
+networks:
+  app_net:
+    driver: bridge
